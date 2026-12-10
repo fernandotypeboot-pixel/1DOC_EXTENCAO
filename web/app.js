@@ -120,7 +120,7 @@ function render(r) {
     card('Em aberto', r.resumo.emAberto),
     card('Precisam abrir', r.resumo.precisaCaptura),
     card('Tempo total médio', r.resumo.tempoTotalMedio != null ? fmtMinutos(r.resumo.tempoTotalMedio) : '—'),
-    card('Tempo de execução médio', r.resumo.tempoExecucaoMedio != null ? fmtMinutos(Math.round(r.resumo.tempoExecucaoMedio)) : '—'),
+    card('Tempo de execução médio', r.resumo.tempoExecucaoMedio != null ? fmtMinutos(r.resumo.tempoExecucaoMedio) : '—'),
   ].join('');
 
   $('porSigla').textContent = r.resumo.porSiglaOrigem.length

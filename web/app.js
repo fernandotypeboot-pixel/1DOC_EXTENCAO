@@ -1,7 +1,7 @@
 // Painel web (Vercel): lê os eventos direto do Supabase.
 // Não grava, não apaga e não abre processos — só consulta.
 
-import { montarRelatorio, ciclosDoProcesso, fmtMinutos } from '../lib/recebimento.js';
+import { montarRelatorio, ciclosDoProcesso, fmtMinutos, removerSaidasSubstituidas } from '../lib/recebimento.js';
 import { listarEventosNuvem } from '../lib/nuvem.js';
 
 const $ = (id) => document.getElementById(id);
@@ -54,6 +54,7 @@ function filtros() {
     busca: $('filtroBusca').value,
     operador: $('filtroOperador').value,
     pendenteCaptura: $('filtroPendente').checked,
+    ocultarSemEntrada: $('filtroSemEntrada')?.checked ?? true,
   };
 }
 
@@ -72,7 +73,7 @@ function nomeDaAbertura(entrada, saida) {
 
 function mostrarDetalhe(numero, rolar = true) {
   processoSelecionado = numero;
-  const eventos = eventosAtuais.filter((e) => e.processo === numero)
+  const eventos = removerSaidasSubstituidas(eventosAtuais.filter((e) => e.processo === numero))
     .sort((a, b) => a.vistaEm.localeCompare(b.vistaEm));
   if (!eventos.length) return;
 
@@ -114,7 +115,8 @@ function mostrarDetalhe(numero, rolar = true) {
 function render(r) {
   $('resumo').innerHTML = [
     card('Entradas no período', r.resumo.entradas),
-    card('Saídas no período', r.resumo.saidas),
+    card('Saídas confirmadas', r.resumo.saidasConfirmadas),
+    card('Saídas estimadas', r.resumo.saidasEstimadas),
     card('Processos distintos', r.resumo.processosDistintos),
     card('Reentradas', r.resumo.reentradas),
     card('Em aberto', r.resumo.emAberto),
@@ -202,6 +204,7 @@ $('btnLimparFiltros').addEventListener('click', () => {
   for (const id of ['filtroDiaFim', 'filtroHoraInicio', 'filtroHoraFim', 'filtroTipo', 'filtroBusca']) $(id).value = '';
   $('filtroOperador').value = '';
   $('filtroPendente').checked = false;
+  $('filtroSemEntrada').checked = true;
   $('filtroDia').value = hoje();
   recarregar().catch((e) => aviso(e.message, 'erro'));
 });

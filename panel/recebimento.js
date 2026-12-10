@@ -1,5 +1,5 @@
-import { listarEventos, limparEventos, limparDuplicatas } from '../lib/eventos.js';
-import { montarRelatorio, ciclosDoProcesso, fmtMinutos } from '../lib/recebimento.js';
+import { listarEventos, limparEventos, limparDuplicatas, limparNumerosFalsos } from '../lib/eventos.js';
+import { montarRelatorio, ciclosDoProcesso, fmtMinutos, removerSaidasSubstituidas } from '../lib/recebimento.js';
 import { lerDebug, limparDebug } from '../lib/debug.js';
 import { listarEventosNuvem } from '../lib/nuvem.js';
 
@@ -50,6 +50,7 @@ function filtros() {
     busca: $('filtroBusca').value,
     operador: $('filtroOperador').value,
     pendenteCaptura: $('filtroPendente')?.checked ?? false,
+    ocultarSemEntrada: $('filtroSemEntrada')?.checked ?? true,
   };
 }
 
@@ -70,7 +71,7 @@ function nomeDaAbertura(entrada, saida) {
 
 function mostrarDetalhe(numero) {
   // Usa TODOS os eventos do processo — o filtro de dia pode esconder a entrada.
-  const eventos = eventosAtuais.filter((e) => e.processo === numero)
+  const eventos = removerSaidasSubstituidas(eventosAtuais.filter((e) => e.processo === numero))
     .sort((a, b) => a.vistaEm.localeCompare(b.vistaEm));
   if (!eventos.length) return;
 
@@ -124,7 +125,8 @@ function render(relatorio) {
   const r = relatorio;
   $('resumo').innerHTML = [
     card('Entradas no período', r.resumo.entradas),
-    card('Saídas no período', r.resumo.saidas),
+    card('Saídas confirmadas', r.resumo.saidasConfirmadas),
+    card('Saídas estimadas', r.resumo.saidasEstimadas),
     card('Processos distintos', r.resumo.processosDistintos),
     card('Reentradas', r.resumo.reentradas),
     card('Em aberto', r.resumo.emAberto),
@@ -206,6 +208,7 @@ $('btnLimparFiltros').addEventListener('click', () => {
   for (const id of ['filtroDiaFim', 'filtroHoraInicio', 'filtroHoraFim', 'filtroTipo', 'filtroBusca']) $(id).value = '';
   $('filtroOperador').value = '';
   $('filtroPendente').checked = false;
+  $('filtroSemEntrada').checked = true;
   $('filtroDia').value = hoje();
   recarregar().catch((e) => aviso(e.message, 'erro'));
 });
@@ -214,8 +217,9 @@ $('btnAtualizar').addEventListener('click', () => recarregar().catch((e) => avis
 $('btnLimparDuplicatas').addEventListener('click', async () => {
   try {
     const r = await limparDuplicatas();
+    const f = await limparNumerosFalsos();
     await recarregar();
-    aviso(`${r.removidas} saída(s) duplicada(s) removida(s).`, 'ok');
+    aviso(`${r.removidas} saída(s) duplicada(s) e ${f.removidas} processo(s) falso(s) de data removido(s).`, 'ok');
   } catch (e) { aviso(e.message, 'erro'); }
 });
 $('btnLimpar').addEventListener('click', async () => {

@@ -1,7 +1,7 @@
 // Recebe as leituras dos content scripts, grava no IndexedDB e espelha no
 // Supabase. A leitura do DOM continua igual — muda só o destino dos eventos.
 
-import { registrarListagem, registrarProcesso, listarEventos } from '../lib/eventos.js';
+import { registrarListagem, registrarProcesso, listarEventos, limparNumerosFalsos } from '../lib/eventos.js';
 import { registrarDebug } from '../lib/debug.js';
 import { enviarEventos } from '../lib/nuvem.js';
 
@@ -9,6 +9,10 @@ registrarDebug('sw:inicio', { versao: 2, nuvem: true });
 
 async function sincronizar() {
   try {
+    // Processos falsos (nascidos de datas) saem do banco local antes do
+    // espelhamento — senão a máquina os reenviaria para sempre.
+    const limpeza = await limparNumerosFalsos();
+    if (limpeza.removidas) registrarDebug('sw:falsosRemovidos', limpeza);
     const eventos = await listarEventos();
     const resultado = await enviarEventos(eventos);
     registrarDebug('sw:nuvem', resultado);

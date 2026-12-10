@@ -51,7 +51,10 @@
   }
 
   function extrairNumero(texto) {
-    const encontrado = String(texto ?? '').match(/\d{1,3}(?:\.\d{3})*\/\d{4}/);
+    // Datas completas (dd/mm/aaaa) não são número de processo. Sem remover,
+    // "29/11/2026" virava o processo falso "11/2026" nas linhas sem número.
+    const semDatas = String(texto ?? '').replace(/\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g, ' ');
+    const encontrado = semDatas.match(/\d{1,3}(?:\.\d{3})*\/\d{4}/);
     return encontrado ? encontrado[0] : '';
   }
 

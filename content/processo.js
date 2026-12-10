@@ -212,7 +212,12 @@
   else window.addEventListener('load', agendar, { once: true });
 
   if (document.body) {
-    new MutationObserver(agendar).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(agendar).observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'style', 'hidden'],
+    });
   }
 
   setTimeout(agendar, 1500);

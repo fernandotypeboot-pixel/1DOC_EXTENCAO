@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recebimento — SEFAZ-SPEO (web)</title>
+  <link rel="stylesheet" href="web/style.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Recebimento — SEFAZ-SPEO</h1>
+      <p>Painel gerencial. Dados lidos do Supabase, gravados pelas extensões em cada computador.</p>
+    </div>
+    <div class="acoes"><button id="btnAtualizar">Atualizar</button></div>
+  </header>
+
+  <main>
+    <p id="aviso" class="aviso">Carregando…</p>
+
+    <section class="filtros">
+      <label>Dia <input type="date" id="filtroDia"></label>
+      <label>Até <input type="date" id="filtroDiaFim"></label>
+      <label>Das <input type="time" id="filtroHoraInicio"></label>
+      <label>Até <input type="time" id="filtroHoraFim"></label>
+      <label>Tipo
+        <select id="filtroTipo">
+          <option value="">Todos</option>
+          <option value="entrada">Entradas</option>
+          <option value="saida">Saídas</option>
+        </select>
+      </label>
+      <label>Busca <input id="filtroBusca" placeholder="número, assunto ou sigla"></label>
+      <label>Quem enviou
+        <select id="filtroOperador"><option value="">Todos</option></select>
+      </label>
+      <label class="check-filtro"><input type="checkbox" id="filtroPendente"> Só os que precisam abrir</label>
+      <button id="btnAplicar" class="primario">Aplicar filtros</button>
+      <button id="btnLimparFiltros">Limpar filtros</button>
+    </section>
+
+    <section>
+      <h2>Resumo do período</h2>
+      <div id="resumo" class="cards"></div>
+      <div id="porSigla" class="ajuda"></div>
+    </section>
+
+    <section>
+      <h2>Processos</h2>
+      <p class="ajuda">Cada linha é um processo. "Entradas" inclui as reentradas do mesmo número.</p>
+      <div id="tabelaProcessos"></div>
+    </section>
+
+    <section id="detalhe">
+      <h2>Detalhe do processo</h2>
+      <p class="ajuda">Clique no número de um processo para ver os ciclos e os marcos.</p>
+      <div id="detalheConteudo"></div>
+    </section>
+
+    <footer>
+      <span id="geradoEm"></span>
+      <span>Leitura do Supabase · sem robô · sem abertura automática de processos</span>
+    </footer>
+  </main>
+
+  <script type="module" src="web/app.js"></script>
+</body>
+</html>

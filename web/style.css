@@ -69,6 +69,9 @@ td.assunto { white-space: normal; min-width: 260px; }
 tr:hover td { background: #f8fafb; }
 code { font-size: 11px; }
 .link-processo { background: none; border: 0; padding: 0; color: var(--verde); text-decoration: underline; font: inherit; cursor: pointer; }
+.celula-processo { display: inline-flex; align-items: center; gap: 6px; }
+.btn-copiar { background: none; border: 0; padding: 2px 4px; font-size: 12px; cursor: pointer; opacity: 0.7; }
+.btn-copiar:hover { opacity: 1; }
 .etiqueta { display: inline-block; padding: 2px 6px; border-radius: 10px; font-size: 10px; background: #e7f5f3; color: var(--verde); }
 .etiqueta.saida { background: #fdf0e0; color: #935b16; }
 .ciclo-titulo { font-size: 13px; margin: 16px 0 0; color: var(--verde); }

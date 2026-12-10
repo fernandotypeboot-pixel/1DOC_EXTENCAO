@@ -146,7 +146,7 @@ function render(relatorio) {
   $('tabelaProcessos').innerHTML = tabela(
     ['Processo', 'Assunto', 'Entradas', 'Saídas', 'Tempo total', 'Tempo de execução', 'Captura', 'Estado'],
     r.processos.map((p) => [
-      `<button class="link-processo" data-processo="${esc(p.numero)}">${esc(p.numero)}</button>`,
+      `<span class="celula-processo"><button class="btn-copiar" data-copiar="${esc(p.numero)}" title="Copiar número">📋</button><button class="link-processo" data-processo="${esc(p.numero)}">${esc(p.numero)}</button></span>`,
       `<span class="assunto">${esc(p.assunto)}</span>`,
       p.entradas.length,
       p.saidas.length,
@@ -172,7 +172,29 @@ async function recarregar() {
   render(montarRelatorio(eventosAtuais, filtros()));
 }
 
+async function copiarNumero(numero, botao) {
+  try {
+    await navigator.clipboard.writeText(numero);
+  } catch {
+    const campo = document.createElement('textarea');
+    campo.value = numero;
+    document.body.appendChild(campo);
+    campo.select();
+    document.execCommand('copy');
+    campo.remove();
+  }
+  const original = botao.textContent;
+  botao.textContent = '✓';
+  setTimeout(() => { botao.textContent = original; }, 1000);
+}
+
 $('tabelaProcessos').addEventListener('click', (evento) => {
+  const copiar = evento.target?.dataset?.copiar;
+  if (copiar) {
+    evento.stopPropagation();
+    copiarNumero(copiar, evento.target);
+    return;
+  }
   const numero = evento.target?.dataset?.processo;
   if (numero) mostrarDetalhe(numero);
 });

@@ -11,7 +11,8 @@ Medir o tempo real dos processos na SEFAZ-SPEO: **quando entraram, quem operou, 
 - A leitura é **automática no carregamento da tela** pelo próprio usuário — não é `polling`, nem refresh automático.
 - Apenas **leitura do DOM da página já aberta**. Sem `fetch`, `XMLHttpRequest` ou chamada de API fora da navegação normal.
 - **Sem** abertura de processo por conta própria e **sem** clique em "Quem já visualizou" (o clique gera requisição extra).
-- Gravação **local** (IndexedDB). Nada é enviado a servidor, nuvem ou terceiros.
+- Gravação **local** (IndexedDB) com espelhamento no **Supabase** via REST. O rastro dessa requisição foi aceito; a restrição mantida é não ter robô navegando sem o usuário ver.
+- A chave `publishable` do Supabase é pública por design; a `service_role` nunca entra na extensão.
 - A **tag não é fonte de verdade**; "quem operou" vem do remetente do despacho de saída.
 - Classificação por **sigla** (`SMS-SPSS`, `SEFAZ-SPEO`, `SEFAZ-ST`), não por nome por extenso.
 - Não se classifica o motivo da saída: **devolução para corrigir** e **encaminhamento para seguir o trâmite** são ambos saída.
@@ -118,4 +119,4 @@ Os prints mostram variações (`SEFAZ-SPEO`, `SEFAZ-SPO`, `SEFAZ-SPCO`, `SEFAZ-S
 
 ## 12. Estado do código
 
-Partes 1 e 2 implementadas em arquivos novos (`content/listener.js`, `content/processo.js`, `background/service-worker.js`, `lib/eventos.js`, `lib/recebimento.js`, `lib/debug.js`, `panel/recebimento.*`, `popup/entrada.*`). Validação com o processo 36.906/2026: entrada 10:46 (despacho 38, `SMS-SPSS`) e saída 11:12 (despacho 39, `SEFAZ-ST`) = 26 minutos. A abertura depende da tabela "Quem já visualizou?" já expandida pelo usuário — a extensão nunca clica. O código antigo (fotos, anonimização, painel T0/T1/T3) permanece intacto; limpeza final na Parte 3.
+Partes 1 e 2 implementadas em arquivos novos (`content/listener.js`, `content/processo.js`, `background/service-worker.js`, `lib/eventos.js`, `lib/recebimento.js`, `lib/debug.js`, `panel/recebimento.*`, `popup/entrada.*`). Validação com o processo 36.906/2026: entrada 10:46 (despacho 38, `SMS-SPSS`) e saída 11:12 (despacho 39, `SEFAZ-ST`) = 26 minutos. A abertura depende da tabela "Quem já visualizou?" já expandida pelo usuário — a extensão nunca clica. O código antigo (fotos, anonimização, painel T0/T1/T3) foi removido. Integração com Supabase implementada em `lib/nuvem.js` e `docs/tabela-eventos.sql`: o service worker espelha os eventos no banco e o painel lê dele com reserva local.

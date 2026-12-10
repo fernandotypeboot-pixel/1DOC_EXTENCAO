@@ -1,10 +1,23 @@
-// Recebe as leituras dos content scripts e grava no IndexedDB da extensão.
-// Não faz requisições de rede nem abre abas.
+// Recebe as leituras dos content scripts, grava no IndexedDB e espelha no
+// Supabase. A leitura do DOM continua igual — muda só o destino dos eventos.
 
-import { registrarListagem, registrarProcesso } from '../lib/eventos.js';
+import { registrarListagem, registrarProcesso, listarEventos } from '../lib/eventos.js';
 import { registrarDebug } from '../lib/debug.js';
+import { enviarEventos } from '../lib/nuvem.js';
 
-registrarDebug('sw:inicio', { versao: 1 });
+registrarDebug('sw:inicio', { versao: 2, nuvem: true });
+
+async function sincronizar() {
+  try {
+    const eventos = await listarEventos();
+    const resultado = await enviarEventos(eventos);
+    registrarDebug('sw:nuvem', resultado);
+    return resultado;
+  } catch (erro) {
+    registrarDebug('sw:nuvemErro', String(erro?.message ?? erro));
+    return null;
+  }
+}
 
 chrome.runtime.onMessage.addListener((mensagem, remetente, responder) => {
   if (mensagem?.tipo === 'PROCESSO_LIDO') {
@@ -22,9 +35,10 @@ chrome.runtime.onMessage.addListener((mensagem, remetente, responder) => {
       aberturaPor: mensagem.aberturaPor,
       visualizacoes: mensagem.visualizacoes,
       url: mensagem.url ?? '',
-    }).then((resultado) => {
+    }).then(async (resultado) => {
       registrarDebug('sw:processoGravado', resultado);
-      responder({ ok: true, ...resultado });
+      const nuvem = await sincronizar();
+      responder({ ok: true, ...resultado, nuvem });
     }).catch((erro) => {
       const texto = String(erro?.message ?? erro);
       registrarDebug('sw:processoErro', texto);
@@ -45,9 +59,10 @@ chrome.runtime.onMessage.addListener((mensagem, remetente, responder) => {
     linhas: mensagem.linhas ?? [],
     vistaEm: mensagem.vistaEm ?? new Date().toISOString(),
     url: mensagem.url ?? '',
-  }).then((resultado) => {
+  }).then(async (resultado) => {
     registrarDebug('sw:gravado', resultado);
-    responder({ ok: true, ...resultado });
+    const nuvem = await sincronizar();
+    responder({ ok: true, ...resultado, nuvem });
   }).catch((erro) => {
     const texto = String(erro?.message ?? erro);
     registrarDebug('sw:erro', texto);

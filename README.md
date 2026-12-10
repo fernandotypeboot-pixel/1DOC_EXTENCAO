@@ -8,9 +8,20 @@ Extensão de navegador (Manifest V3) que mede o **tempo real** dos processos no 
 - Apenas **leitura do DOM da página já aberta**. Sem `fetch`, `XMLHttpRequest` ou chamada de API fora da navegação normal.
 - **Sem** abertura de processo por conta própria.
 - **Sem** clique em "Quem já visualizou" — o clique gera requisição extra. Você clica; a extensão só lê a tabela se ela já estiver aberta.
-- Gravação **local** (IndexedDB). Nada é enviado a servidor, nuvem ou terceiros.
+- Gravação **local** (IndexedDB) com espelhamento no **Supabase**. Você aceitou o rastro dessa requisição; a restrição que importava era não ter robô navegando sem você ver.
 - A **tag não é fonte de verdade** — ela pode ser retirada ou jamais aplicada. "Quem operou" vem do remetente do despacho de saída.
 - Classificação por **sigla** (`SMS-SPSS`, `SEFAZ-SPEO`, `SEFAZ-ST`), não por nome por extenso.
+
+## Banco de dados (Supabase)
+
+Os eventos são gravados no IndexedDB e **espelhados** no Supabase via REST. O painel lê do Supabase e usa o IndexedDB como reserva se a internet falhar.
+
+- Projeto: `https://vdumgwsfvpmeatukbqkx.supabase.co`
+- Tabela: `public.eventos` — SQL em `docs/tabela-eventos.sql`
+- Chave: `publishable` (pública por design). A `service_role` nunca entra na extensão.
+- Políticas RLS liberam SELECT/INSERT/UPDATE/DELETE para `anon`.
+
+O envio usa `Prefer: resolution=merge-duplicates`, então reenvios **atualizam** a linha pelo `id` — não duplicam.
 
 ## Instalar
 
@@ -70,6 +81,8 @@ content/processo.js            leitura da timeline (doc/ver)
 lib/eventos.js                 banco local e regra de ciclos
 lib/recebimento.js             agregação e estatística diária
 lib/debug.js                   log local (chrome.storage.local)
+lib/nuvem.js                   integração REST com o Supabase
+docs/tabela-eventos.sql        criação da tabela e políticas no Supabase
 panel/recebimento.*            painel com filtros e detalhe do processo
 popup/entrada.*                resumo do dia e botão para abrir o painel
 docs/especificacao-extensao-relatorios.md   especificação completa

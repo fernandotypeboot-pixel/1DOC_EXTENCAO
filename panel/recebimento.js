@@ -1,6 +1,7 @@
 import { listarEventos, limparEventos, limparDuplicatas } from '../lib/eventos.js';
 import { montarRelatorio, ciclosDoProcesso, fmtMinutos } from '../lib/recebimento.js';
 import { lerDebug, limparDebug } from '../lib/debug.js';
+import { listarEventosNuvem } from '../lib/nuvem.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -161,7 +162,13 @@ function render(relatorio) {
 }
 
 async function recarregar() {
-  eventosAtuais = await listarEventos();
+  try {
+    eventosAtuais = await listarEventosNuvem();
+    aviso('Dados carregados do Supabase.', 'ok');
+  } catch (erro) {
+    eventosAtuais = await listarEventos();
+    aviso(`Supabase indisponível (${erro?.message ?? erro}). Usando dados locais.`, 'erro');
+  }
   render(montarRelatorio(eventosAtuais, filtros()));
 }
 

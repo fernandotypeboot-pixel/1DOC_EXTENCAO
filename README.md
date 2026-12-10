@@ -25,7 +25,7 @@ O envio usa `Prefer: resolution=merge-duplicates`, então reenvios **atualizam**
 
 ## Painel web
 
-Acessível de qualquer computador:
+Acessível de qualquer computador:.
 
 ```
 https://1doc-recebimento.vercel.app/

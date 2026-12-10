@@ -6,6 +6,7 @@ import { listarEventosNuvem } from '../lib/nuvem.js';
 
 const $ = (id) => document.getElementById(id);
 let eventosAtuais = [];
+let processoSelecionado = null;
 
 function esc(valor) {
   return String(valor ?? '').replace(/[&<>"']/g, (c) => ({
@@ -70,6 +71,7 @@ function nomeDaAbertura(entrada, saida) {
 }
 
 function mostrarDetalhe(numero) {
+  processoSelecionado = numero;
   const eventos = eventosAtuais.filter((e) => e.processo === numero)
     .sort((a, b) => a.vistaEm.localeCompare(b.vistaEm));
   if (!eventos.length) return;
@@ -149,16 +151,23 @@ function render(r) {
   $('geradoEm').textContent = `Atualizado em ${fmtData(new Date().toISOString())}`;
 }
 
-async function recarregar() {
+async function recarregar(silencioso = false) {
   try {
     eventosAtuais = await listarEventosNuvem();
-    aviso('Dados carregados do Supabase.', 'ok');
+    if (!silencioso) aviso('Dados carregados do Supabase.', 'ok');
   } catch (erro) {
-    aviso(`Erro ao carregar o Supabase: ${erro?.message ?? erro}`, 'erro');
+    if (!silencioso) aviso(`Erro ao carregar o Supabase: ${erro?.message ?? erro}`, 'erro');
     return;
   }
   render(montarRelatorio(eventosAtuais, filtros()));
+  if (processoSelecionado) mostrarDetalhe(processoSelecionado);
 }
+
+// Atualização automática só no painel web (a extensão continua sem polling).
+// Só consulta quando a aba está visível.
+setInterval(() => {
+  if (document.visibilityState === 'visible') recarregar(true).catch(() => {});
+}, 10000);
 
 $('tabelaProcessos').addEventListener('click', (evento) => {
   const numero = evento.target?.dataset?.processo;

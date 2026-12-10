@@ -23,6 +23,16 @@ Os eventos são gravados no IndexedDB e **espelhados** no Supabase via REST. O p
 
 O envio usa `Prefer: resolution=merge-duplicates`, então reenvios **atualizam** a linha pelo `id` — não duplicam.
 
+## Painel web
+
+Acessível de qualquer computador:
+
+```
+https://1doc-recebimento.vercel.app/
+```
+
+Ele lê direto do Supabase, atualiza sozinho a cada 10 segundos quando a aba está visível, e é somente leitura — não grava, não apaga e não abre processos.
+
 ## Instalar
 
 1. Chrome/Edge → `chrome://extensions` (ou `edge://extensions`).

@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "1doc — Recebimento e tempos",
+  "short_name": "1doc Recebimento",
+  "version": "0.2.0",
+  "description": "Leitura automática das listagens do 1doc e registro local de entradas, saídas e tempos. Sem login, sem envio de dados e sem abrir processos.",
+  "permissions": ["activeTab", "scripting", "storage"],
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://senadorcanedo.1doc.com.br/*"],
+      "js": ["content/listener.js", "content/processo.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup/entrada.html",
+    "default_title": "Recebimento — 1doc"
+  },
+  "options_page": "panel/recebimento.html"
+}

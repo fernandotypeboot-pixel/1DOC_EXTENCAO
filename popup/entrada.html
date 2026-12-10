@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1doc — recebimento</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <h1>1doc · recebimento</h1>
+    <p>Leitura automática ao entrar nas listagens.</p>
+  </header>
+  <main>
+    <p id="contador" role="status">Carregando…</p>
+    <button id="btnAbrir" class="primario">Abrir tela de recebimento</button>
+    <p class="ajuda">Ao abrir <strong>Em aberto</strong> ou <strong>Finalizados</strong>, a extensão registra entradas e saídas. Sem clique, sem polling e sem envio de dados.</p>
+    <details open>
+      <summary>Debug</summary>
+      <div class="linha-botoes">
+        <button id="btnDiagnosticar">Verificar aba atual</button>
+        <button id="btnInjetar">Injetar leitor na aba</button>
+        <button id="btnInjetarProcesso">Injetar leitor do processo</button>
+        <button id="btnVerDebug">Ver log</button>
+        <button id="btnTestarGravacao">Testar gravação</button>
+        <button id="btnLimparDebug">Limpar log</button>
+      </div>
+      <pre id="diagnostico"></pre>
+    </details>
+  </main>
+  <script type="module" src="entrada.js"></script>
+</body>
+</html>

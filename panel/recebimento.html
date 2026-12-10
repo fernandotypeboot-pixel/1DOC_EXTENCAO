@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Recebimento — 1doc</title>
+  <link rel="stylesheet" href="recebimento.css">
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Recebimento — SEFAZ-SPEO</h1>
+      <p>Processos capturados automaticamente ao entrar nas listagens. Dados salvos apenas neste navegador.</p>
+    </div>
+    <div class="acoes">
+      <button id="btnAtualizar">Atualizar</button>
+      <button id="btnLimparDuplicatas">Limpar duplicatas</button>
+      <button id="btnLimpar" class="perigo">Limpar eventos</button>
+    </div>
+  </header>
+
+  <main>
+    <p id="aviso" class="aviso">Use os números para entender o fluxo — não para exposição individual.</p>
+
+    <section class="filtros">
+      <label>Dia <input type="date" id="filtroDia"></label>
+      <label>Até <input type="date" id="filtroDiaFim"></label>
+      <label>Das <input type="time" id="filtroHoraInicio"></label>
+      <label>Até <input type="time" id="filtroHoraFim"></label>
+      <label>Tipo
+        <select id="filtroTipo">
+          <option value="">Todos</option>
+          <option value="entrada">Entradas</option>
+          <option value="saida">Saídas</option>
+        </select>
+      </label>
+      <label>Busca <input id="filtroBusca" placeholder="número, assunto ou sigla"></label>
+      <label>Quem enviou
+        <select id="filtroOperador"><option value="">Todos</option></select>
+      </label>
+      <label class="check-filtro"><input type="checkbox" id="filtroPendente"> Só os que precisam abrir</label>
+      <button id="btnAplicar" class="primario">Aplicar filtros</button>
+      <button id="btnLimparFiltros">Limpar filtros</button>
+    </section>
+
+    <section>
+      <h2>Resumo do período</h2>
+      <div id="resumo" class="cards"></div>
+      <div id="porSigla" class="ajuda"></div>
+    </section>
+
+    <section>
+      <h2>Processos capturados</h2>
+      <p class="ajuda">Cada linha é um processo. "Entradas" inclui as reentradas do mesmo número.</p>
+      <div id="tabelaProcessos"></div>
+    </section>
+
+    <section id="detalhe">
+      <h2>Detalhe do processo</h2>
+      <p class="ajuda">Clique no número de um processo na tabela acima para ver entradas, saídas e marcos.</p>
+      <div id="detalheConteudo"></div>
+    </section>
+
+    <section>
+      <h2>Debug</h2>
+      <div class="linha-botoes">
+        <button id="btnVerLog">Ver log</button>
+        <button id="btnLimparLog">Limpar log</button>
+      </div>
+      <pre id="log"></pre>
+    </section>
+
+    <footer>
+      <span id="geradoEm"></span>
+      <span>Leitura local · sem polling · sem abertura de processos</span>
+    </footer>
+  </main>
+
+  <script type="module" src="recebimento.js"></script>
+</body>
+</html>

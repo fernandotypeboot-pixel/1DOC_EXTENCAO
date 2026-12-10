@@ -70,7 +70,7 @@ function nomeDaAbertura(entrada, saida) {
   return null;
 }
 
-function mostrarDetalhe(numero) {
+function mostrarDetalhe(numero, rolar = true) {
   processoSelecionado = numero;
   const eventos = eventosAtuais.filter((e) => e.processo === numero)
     .sort((a, b) => a.vistaEm.localeCompare(b.vistaEm));
@@ -108,7 +108,7 @@ function mostrarDetalhe(numero) {
       e.estimado ? 'estimado' : 'exato',
     ]))}
   `;
-  $('detalhe').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  if (rolar) $('detalhe').scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function render(r) {
@@ -160,7 +160,7 @@ async function recarregar(silencioso = false) {
     return;
   }
   render(montarRelatorio(eventosAtuais, filtros()));
-  if (processoSelecionado) mostrarDetalhe(processoSelecionado);
+  if (processoSelecionado) mostrarDetalhe(processoSelecionado, false);
 }
 
 // Atualização automática só no painel web (a extensão continua sem polling).
